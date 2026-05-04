@@ -1,0 +1,449 @@
+a linguagem de programação , denominada Tplus (T+) é denominada linguagem básica , mas com um interpretador.
+
+## comandos básicos
+
+@1          - register 1
+@2          - register 2
+@3          - register 3
+
+## basics
+
+$                      - o $ string indica que há vriaveis junto com strings . serão impressos seus valores
+
+do "string"            - imprime string (com aspas)
+do $"string"           - imprime string com varivel
+do num                 - imprime número
+do variable            - imprime variavel , caso exista
+do ask nome "pergunta" - salva uma resposta com base em uma pergunta interativa 
+set variable = "value" - define variavel e seu valor (nome de variavel : numeros inválidos )
+set var1 = var2        - sobreposição de variáveis ( caso a sobreposta exista )
+do a + b               - contas de valores
+
+## blocks
+
+do { }                 - bloco de execução ( quebra de linha após '{' e ao ,terminar função, '}')  
+
+## blocagem
+
+do {
+    set x = 10
+    do x
+    set y = 20         - este é um exemplo de blocagem. ao pular linha é necessário 4 espaços.
+    do x + y
+    set z = y
+}
+
+## condições
+
+if x > n:              - se x é maior que n
+if x < n:              - se x é menor que n
+if x == n:             - se x = n
+
+## funções
+
+set n = (): do { }     - função com blocagem.
+set n = (x) : do { }   - função com valor substituível
+
+## simulação de loop
+
+set n = (x) : do {
+    if x > 10:
+        do x           - a repetição de função dentro de outra função provoca loop (se houver 
+        x = n(x + 1)   condição )
+
+    else:
+        x = 10
+        do x
+}
+
+## operadores
+
++                      - ADIÇÃO
+-                      - SUBTRAÇÃO
+*                      - MULTIPLICAÇÃO
+/                      - DIVISÃO
+//                     - RESTO DE DIVISÃO
+%                      - PORCENTAGEM
+
+## palavras reservadas
+
+estas não podem ser nomes de variáveis
+
+set                    - comando
+do                     - comando
+if                     - condição
+else                   - condição
+for                    - condição
+return                 - repetição
+result                 - resultado
+r                      - resultado ( forma comprimida )
+v                      - variavel
+
+## sintaxe
+
+<name>                 - nome
+<stringa>              - string com aspas
+<string$>              - string + variavel
+<num>                  - numero
+<variable>             - variavel
+<value>                - valor
+<valuea>               - valor com aspas
+<array>                - array
+<dictionary>           - dicionário
+
+a sintaxe foi programada em ASMt ( ASSEMBLY Tscript)
+
+do <stringa>           - return <stringa>
+do <string$>           - return <string$>
+do <variable>          - if true: return <variable>:<value>
+do <valuea>            - <valuea> turns <stringa>
+
+set <variable>=<valuea>- save <variable>, <value> return <value>
+set <variable> <valuea>- error
+set <variable>         - error
+set <variable> = { }   - save as <array>
+set <value>            - <value> turns <variable>
+
+## cálculos
+
+do a + b               - return a+b
+do a - b               - return a-b
+do a * b               - return a*b
+do a / b               - return a/b
+do a // b              - return a//b
+do a % b               - retiurn a%b
+
+## funções ( em ASMt )
+
+set<name>= (): do { }  - return block
+set<name>= (x): do { } - return block for 'x':
+                         if 'x' = <variable>: return block for <variable>
+
+## sintaxe de comandos ASMt
+
+return <x>             - retorna <x>
+turns                  - se transforma em
+save <x>               - salva <x>
+save as <x>            - salva como <x>
+
+if                     - se
+if true                - se for verdade
+error                  - erro
+return r<x>            - retorne o resultado de <x>
+
+## gramática ===================================================================================================
+
+program    → statement*
+statement* → do_stmt | set_stmt | if_stmt | block
+
+do_stmt    → "do" <value>
+set_stmt   → "set" <variable> "=" <value>
+if_stmt    → "if" <condition> ":" <block>
+block      → "do" "{" <statement*> "}"
+
+condition  → <value> ">" <value>
+           | <value> "<" <value>
+           | <value> "==" <value>
+
+value      → <number>
+           | <string>
+           | <variable>
+           | <expresion>
+
+expression → <value> + <value>
+           | <value> - <value>
+           | <value> * <value>
+           | <value> / <value>
+           | <value> // <value>
+           | <value> % <value>
+
+variable  → <name>
+string    → "qualquer texto aqui"
+number    → 0|1|2|3|....|999|....
+name      → letra ( letra | número* )
+
+valid name example:
+
+x
+var1
+nome123
+nome_1
+
+invalid:
+
+1x
+5variavel
+nome 1
+
+valid T+ example:
+
+set x = 10
+
+do {
+    set y = 20
+    do x + y
+}
+
+if x > 5:
+    do x
+
+
+## Tokenização (Lexer)
+
+### Tipos de tokens
+
+```text
+KEYWORD     → do, set, if, else
+IDENTIFIER  → x, var1, nome
+NUMBER      → 10, 25, 3
+STRING      → "texto"
+OPERATOR    → + - * / // % > < ==
+ASSIGN      → =
+COLON       → :
+LBRACE      → {
+RBRACE      → }
+LPAREN      → (
+RPAREN      → )
+NEWLINE     → \n
+INDENT      → (4 espaços)
+DEDENT      → redução de indentação
+EOF         → fim do código
+
+## tokenizador em python
+
+class Token:
+    def __init__(self, tipo, valor):
+        self.tipo = tipo
+        self.valor = valor
+
+    def __repr__(self):
+        return f"{self.tipo}:{self.valor}"
+
+
+def tokenize(codigo):
+    tokens = []
+    i = 0
+
+    while i < len(codigo):
+        c = codigo[i]
+
+        if c.isspace():
+            i += 1
+            continue
+
+        if c == '"':
+            i += 1
+            inicio = i
+            while codigo[i] != '"':
+                i += 1
+            valor = codigo[inicio:i]
+            tokens.append(Token("STRING", valor))
+            i += 1
+            continue
+
+        if c.isdigit():
+            inicio = i
+            while i < len(codigo) and codigo[i].isdigit():
+                i += 1
+            tokens.append(Token("NUMBER", codigo[inicio:i]))
+            continue
+
+        if c.isalpha():
+            inicio = i
+            while i < len(codigo) and codigo[i].isalnum():
+                i += 1
+            valor = codigo[inicio:i]
+
+            if valor in ["do", "set", "if", "else"]:
+                tokens.append(Token("KEYWORD", valor))
+            else:
+                tokens.append(Token("IDENTIFIER", valor))
+            continue
+
+        if codigo[i:i+2] in ["//", "=="]:
+            tokens.append(Token("OPERATOR", codigo[i:i+2]))
+            i += 2
+            continue
+
+        if c in "+-*/%><":
+            tokens.append(Token("OPERATOR", c))
+            i += 1
+            continue
+
+        if c == "=":
+            tokens.append(Token("ASSIGN", "="))
+            i += 1
+            continue
+
+        if c == ":":
+            tokens.append(Token("COLON", ":"))
+            i += 1
+            continue
+
+        if c == "{":
+            tokens.append(Token("LBRACE", "{"))
+            i += 1
+            continue
+
+        if c == "}":
+            tokens.append(Token("RBRACE", "}"))
+            i += 1
+            continue
+
+        i += 1
+
+    tokens.append(Token("EOF", None))
+    return tokens
+
+## parser
+
+Estrutura da AST
+
+Program
+ ├── Statement
+      ├── DoNode
+      ├── SetNode
+      ├── IfNode
+      ├── BlockNode
+
+Classes da AST
+
+class DoNode:
+    def __init__(self, valor):
+        self.valor = valor
+
+class SetNode:
+    def __init__(self, nome, valor):
+        self.nome = nome
+        self.valor = valor
+
+class IfNode:
+    def __init__(self, condicao, bloco):
+        self.condicao = condicao
+        self.bloco = bloco
+
+class BlockNode:
+    def __init__(self, statements):
+        self.statements = statements
+Parser em Python
+class Parser:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.pos = 0
+
+    def atual(self):
+        return self.tokens[self.pos]
+
+    def consumir(self):
+        self.pos += 1
+
+    def parse(self):
+        statements = []
+        while self.atual().tipo != "EOF":
+            statements.append(self.statement())
+        return statements
+
+    def statement(self):
+        tok = self.atual()
+
+        if tok.valor == "do":
+            return self.parse_do()
+
+        if tok.valor == "set":
+            return self.parse_set()
+
+        if tok.valor == "if":
+            return self.parse_if()
+
+        raise Exception("Comando inválido")
+
+    def parse_do(self):
+        self.consumir()
+        valor = self.expression()
+        return DoNode(valor)
+
+    def parse_set(self):
+        self.consumir()
+
+        nome = self.atual().valor
+        self.consumir()
+
+        if self.atual().tipo != "ASSIGN":
+            raise Exception("Esperado '='")
+
+        self.consumir()
+
+        valor = self.expression()
+        return SetNode(nome, valor)
+
+    def parse_if(self):
+        self.consumir()
+
+        cond = self.expression()
+
+        if self.atual().tipo != "COLON":
+            raise Exception("Esperado ':'")
+
+        self.consumir()
+
+        bloco = self.parse_block()
+        return IfNode(cond, bloco)
+
+    def parse_block(self):
+        statements = []
+
+        if self.atual().tipo == "LBRACE":
+            self.consumir()
+
+            while self.atual().tipo != "RBRACE":
+                statements.append(self.statement())
+
+            self.consumir()
+            return BlockNode(statements)
+
+        return BlockNode([self.statement()])
+
+    def expression(self):
+        left = self.term()
+
+        while self.atual().tipo == "OPERATOR":
+            op = self.atual().valor
+            self.consumir()
+            right = self.term()
+            left = (op, left, right)
+
+        return left
+
+    def term(self):
+        tok = self.atual()
+
+        if tok.tipo == "NUMBER":
+            self.consumir()
+            return int(tok.valor)
+
+        if tok.tipo == "STRING":
+            self.consumir()
+            return tok.valor
+
+        if tok.tipo == "IDENTIFIER":
+            self.consumir()
+            return ("var", tok.valor)
+
+        raise Exception("Valor inválido")
+        
+Exemplo
+
+Código:
+
+set x = 10
+do x + 5
+
+Tokens:
+
+[KEYWORD:set, IDENTIFIER:x, ASSIGN:=, NUMBER:10,
+ KEYWORD:do, IDENTIFIER:x, OPERATOR:+, NUMBER:5]
+
+AST:
+
+SetNode(x, 10)
+DoNode(('+', ('var','x'), 5))
